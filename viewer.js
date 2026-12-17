@@ -32,6 +32,7 @@ const M = {
   gold: new THREE.MeshStandardMaterial({ color: 0xcaa24a, roughness: 0.32, metalness: 1 }),
   plastic: new THREE.MeshPhysicalMaterial({ color: 0x3a3d42, roughness: 0.62 }),
   cover: new THREE.MeshPhysicalMaterial({ color: 0x2c2f33, roughness: 0.7 }),
+  bars: new THREE.MeshPhysicalMaterial({ color: 0xcaa24a, roughness: 0.6 }),     // the marks, printed in a second colour
   aluminium: new THREE.MeshStandardMaterial({ color: 0xc3c6c9, roughness: 0.36, metalness: 1 }),
   cap: new THREE.MeshPhysicalMaterial({ color: 0xe9e7e1, roughness: 0.74, sheen: 0.15, sheenRoughness: 0.8 }),
   capDark: new THREE.MeshPhysicalMaterial({ color: 0x2a2d31, roughness: 0.74, sheen: 0.15, sheenRoughness: 0.8 }),
@@ -258,10 +259,12 @@ export function createViewer(canvas, data, onChange) {
       show(side, 'inner', 'switches-inner', s >= 3 && state.inner === 'switch', 'kicad');
       show(side, 'plate', 'switch-plate', s >= 3 && state.plate, 'case', M.cover);
       show(side, 'tray', 'tray', s >= 5 && !metal, 'case', M.plastic);
+      show(side, 'tray', 'tray-stripes', s >= 5 && !metal, 'case', M.bars);
       show(side, 'tray', 'tray-metal', s >= 5 && metal, 'case', M.aluminium);
       show(side, 'corner', 'antenna-corner', s >= 5 && metal, 'case', M.plastic);
       show(side, 'cover', 'cover-display', s >= 5 && state.screen, 'case', M.cover);
       show(side, 'cover', 'cover-plain', s >= 5 && !state.screen, 'case', M.cover);
+      show(side, 'cover', 'cover-stripes', s >= 5, 'case', M.bars);
       g.screen.visible = s >= 3 && state.screen;
       g.encoders.visible = s >= 3 && state.inner === 'knob';
       g.knobs.visible = s >= 4 && state.inner === 'knob';
