@@ -20,7 +20,7 @@ const LED_TOWARD_TYPIST = 4.75;    // the key light's window, from the key's cen
 export const STAGES = [
   { name: 'Bare board', note: 'As the board factory makes it: two layers, black, with gold pads. The figure is the logo, printed on both faces.' },
   { name: 'From the factory', note: 'Every part the factory solders is on the underside: radio module, sockets, lights, USB-C, charger. Turn it over to see them.' },
-  { name: 'Switches', note: 'MX switches push into the sockets. No soldering, and no plate: use five-pin switches.' },
+  { name: 'Switches', note: 'MX switches push into the sockets, through a plate that holds them square. No soldering. The plate is optional: without it, use five-pin switches.' },
   { name: 'Keycaps', note: 'Forty one-unit keycaps. Any MX set has them.' },
   { name: 'In its case', note: 'A tray and a small cover over the electronics, printed or machined.' },
 ];
@@ -148,13 +148,13 @@ export function createViewer(canvas, data, onChange) {
   const C = data.case, TOP = C.board_bottom + C.board;      // heights above the desk, inside a case
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const glow = glowTexture();
-  const state = { stage: 5, lights: true, lit: false, screen: true, inner: 'switch', tray: 'plastic', explode: 0, layer: 0, under: false };
+  const state = { stage: 5, lights: true, lit: false, screen: true, plate: true, inner: 'switch', tray: 'plastic', explode: 0, layer: 0, under: false };
   const halves = {};
   let pending = 0, dirty = true, explodeNow = 0;
 
   // Each half: a pivot at its inner top corner, a lift that sets it on the
   // desk, and one group per kind of part, which the exploded view moves apart.
-  const SPREAD = { tray: -46, corner: -30, parts: -13, lights: -13, board: 0, socket: 9, switches: 16, inner: 16,
+  const SPREAD = { tray: -46, corner: -30, parts: -13, lights: -13, board: 0, socket: 9, plate: 12, switches: 16, inner: 16,
                    encoders: 16, caps: 38, knobs: 38, screen: 30, cover: 56, glow: 1, indicator: 0 };
 
   for (const side of SIDES) {
@@ -256,6 +256,7 @@ export function createViewer(canvas, data, onChange) {
       show(side, 'socket', 'socket', s >= 3 && state.screen, 'kicad');
       show(side, 'switches', 'switches', s >= 3, 'kicad');
       show(side, 'inner', 'switches-inner', s >= 3 && state.inner === 'switch', 'kicad');
+      show(side, 'plate', 'switch-plate', s >= 3 && state.plate, 'case', M.cover);
       show(side, 'tray', 'tray', s >= 5 && !metal, 'case', M.plastic);
       show(side, 'tray', 'tray-metal', s >= 5 && metal, 'case', M.aluminium);
       show(side, 'corner', 'antenna-corner', s >= 5 && metal, 'case', M.plastic);
@@ -344,7 +345,7 @@ export function createViewer(canvas, data, onChange) {
       Object.assign(state, change);
       // An option that shows only at a later stage moves the build on to it.
       if ('tray' in change || ('screen' in change && state.stage < 3)) state.stage = 'tray' in change ? 5 : Math.max(state.stage, 3);
-      if ('inner' in change) state.stage = Math.max(state.stage, 3);
+      if ('inner' in change || 'plate' in change) state.stage = Math.max(state.stage, 3);
       if ('lights' in change || 'lit' in change) state.stage = Math.max(state.stage, 2);
       if (state.lit && !state.lights && 'lit' in change) state.lights = true;
       if ('lights' in change && !state.lights) state.lit = false;

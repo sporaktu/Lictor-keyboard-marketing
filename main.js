@@ -66,7 +66,7 @@ else {
       });
       note.textContent = STAGES[s.stage - 1].note;
       form.lights.value = s.lights ? '1' : '0'; form.lit.checked = s.lit;
-      form.screen.value = s.screen ? '1' : '0'; form.inner.value = s.inner; form.tray.value = s.tray;
+      form.screen.value = s.screen ? '1' : '0'; form.plate.value = s.plate ? '1' : '0'; form.inner.value = s.inner; form.tray.value = s.tray;
       under.setAttribute('aria-pressed', s.under);
       under.textContent = s.under ? 'Show the top' : 'Show the underside';
     };
@@ -75,6 +75,7 @@ else {
       if (t.name === 'lights') viewer.set({ lights: t.value === '1' });
       else if (t.name === 'lit') viewer.set({ lit: t.checked });
       else if (t.name === 'screen') viewer.set({ screen: t.value === '1' });
+      else if (t.name === 'plate') viewer.set({ plate: t.value === '1' });
       else if (t.name === 'inner') viewer.set({ inner: t.value });
       else if (t.name === 'tray') viewer.set({ tray: t.value });
       else if (t.name === 'explode') viewer.set({ explode: +t.value });
